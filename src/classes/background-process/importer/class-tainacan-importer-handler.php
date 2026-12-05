@@ -53,6 +53,15 @@ class Importer_Handler {
 			'manual_mapping' => false,
 		]);
 
+		$this->register_importer([
+			'name' => __('Taxonomy CSV', 'tainacan'),
+			'description' => __('Create or update taxonomy terms with descriptions, parents and images from a CSV file', 'tainacan'),
+			'slug' => 'taxonomy_csv',
+			'class_name' => '\\Tainacan\\Importer\\Taxonomy_CSV_Importer',
+			'manual_collection' => false,
+			'manual_mapping' => false,
+		]);
+
         $this->register_importer([
             'name' => __('OAI-PMH', 'tainacan'),
             'description' => __('Import items from an OAI-PMH data source', 'tainacan'),

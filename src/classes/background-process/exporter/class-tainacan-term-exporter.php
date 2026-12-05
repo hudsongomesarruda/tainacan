@@ -70,11 +70,11 @@ class Term_Exporter extends Exporter {
         }
     }
 
-    function str_putcsv($item, $delimiter = ',', $enclosure = '"') {
+    function str_putcsv($item, $delimiter = ',', $enclosure = '"', $escape = '\\') {
         // Open a memory "file" for read/write...
         $fp = fopen('php://temp', 'r+'); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- In-memory stream so fputcsv() can format one row. There is no disk file.
 
-        fputcsv($fp, $item, $delimiter, $enclosure);
+        fputcsv($fp, $item, $delimiter, $enclosure, $escape);
         rewind($fp);
         //Getting detailed stats to check filesize:
         $fstats = fstat($fp);
@@ -174,10 +174,26 @@ class Term_Exporter extends Exporter {
             return false;
         }
 
-        $id = str_replace('tnc_tax_', '', $this->get_option('select_taxonomy'));
-        $tax = new Entities\Taxonomy($id);
+        $delimiter = $this->get_option('delimiter');
+        $enclosure = $this->get_option('enclosure');
+        if (!is_string($delimiter) || strlen($delimiter) !== 1 ||
+            in_array($delimiter, ["\r", "\n", '"', "\0"], true) ||
+            !is_string($enclosure) || strlen($enclosure) !== 1) {
+            $this->abort();
+            $this->add_error_log('Invalid CSV delimiter or enclosure');
+            return false;
+        }
+
+        $tax = Repositories\Taxonomies::get_instance()->fetch_by_db_identifier($this->get_option('select_taxonomy'));
+        if (!$tax instanceof Entities\Taxonomy || !$tax->can_read()) {
+            $this->abort();
+            $this->add_error_log('The source taxonomy does not exist or cannot be read');
+            return false;
+        }
         $term_repo = Repositories\Terms::get_instance();
 
+        $header = ['special_term_id', 'name', 'description', 'special_parent'];
+        $this->append_to_file('csvvocabularyexporter.csv', $this->str_putcsv($header, $delimiter, $enclosure, '')."\n");
         $this->get_terms_recursively( $term_repo, $tax );
         return true;
     }
@@ -193,21 +209,12 @@ class Term_Exporter extends Exporter {
     public function get_terms_recursively( $term_repo, $taxonomy, $parent = 0, $level = 0 ){
         $terms = $term_repo->fetch([ 'parent' => $parent, 'hide_empty' => false ], $taxonomy->get_id());
         if( $terms && sizeof($terms) > 0 ){
-            $line = [];
-
             foreach ( $terms as $term ) {
-                $line[] = $term->get_name();
-                $line[] = $term->get_description();
-
-               for ($i =0; $i < $level; $i++){
-                   array_unshift($line, "" );
-               }
-
-                $line_string = $this->str_putcsv($line);
+                $line = [$term->get_id(), $term->get_name(), $term->get_description(), $term->get_parent()];
+                $line_string = $this->str_putcsv($line, $this->get_option('delimiter'), $this->get_option('enclosure'), '');
                 $this->append_to_file('csvvocabularyexporter.csv', $line_string."\n");
 
                 $this->get_terms_recursively($term_repo, $taxonomy, $term->get_id(), $level + 1);
-                $line = array();
             }
         }
     }

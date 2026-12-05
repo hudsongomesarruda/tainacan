@@ -369,6 +369,12 @@ class ImporterTests extends TAINACAN_UnitTestCase {
 		$this->assert_source_file_is_removed_when_background_import_closes( 'finished', 'terms' );
 	}
 
+	/** @group importer */
+	public function test_taxonomy_csv_source_file_is_removed_when_background_import_finishes() {
+		$this->assert_source_file_is_removed_when_background_import_closes( 'finished', 'taxonomy_csv' );
+	}
+
+
 	/**
 	 * @group importer
 	 */
