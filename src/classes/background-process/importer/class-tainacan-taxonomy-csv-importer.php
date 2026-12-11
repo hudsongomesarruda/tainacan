@@ -25,7 +25,6 @@ class Taxonomy_CSV_Importer extends Term_Importer {
 		) . '</p>';
 	}
 
-
 	public function get_output() {
 		$taxonomy = Repositories\Taxonomies::get_instance()->fetch_by_db_identifier( $this->get_transient( 'new_taxonomy' ) );
 		if ( ! $taxonomy instanceof Entities\Taxonomy ) {
@@ -34,14 +33,38 @@ class Taxonomy_CSV_Importer extends Term_Importer {
 		return esc_html__( 'Target taxonomy:', 'tainacan' ) . ' <b>' . esc_html( $taxonomy->get_name() ) . '</b>';
 	}
 
+	public function validate_options() {
+		$result = $this->validate_csv_delimiter();
+		if ( true !== $result ) {
+			return $result;
+		}
+
+		return parent::validate_options();
+	}
+
+	private function validate_csv_delimiter() {
+		$delimiter = $this->get_option( 'delimiter' );
+
+		if ( ! is_string( $delimiter ) || strlen( $delimiter ) !== 1 ) {
+			return __( 'The CSV delimiter must be a single character.', 'tainacan' );
+		}
+
+		if ( in_array( $delimiter, [ "\r", "\n", '"', "\0" ], true ) ) {
+			return __( 'The CSV delimiter cannot be a double quote, a line break, or a null byte.', 'tainacan' );
+		}
+
+		return true;
+	}
+
 	/**
 	 * Validate the header before creating the target taxonomy.
 	 */
 	public function prepare_csv() {
-		$delimiter = $this->get_option( 'delimiter' );
-		if ( ! is_string( $delimiter ) || strlen( $delimiter ) !== 1 || in_array( $delimiter, [ "\r", "\n", '"', "\0" ], true ) ) {
-			return $this->fail( __( 'The CSV delimiter must be a single character.', 'tainacan' ) );
+		$result = $this->validate_csv_delimiter();
+		if ( true !== $result ) {
+			return $this->fail( $result );
 		}
+		$delimiter = $this->get_option( 'delimiter' );
 		$handle = $this->open_tmp_file();
 		if ( false === $handle ) {
 			return $this->fail( __( 'Unable to read the CSV file.', 'tainacan' ) );

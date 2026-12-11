@@ -120,6 +120,22 @@ class TAINACAN_REST_Importers_Controller extends TAINACAN_UnitApiTestCase {
 		$this->assertArrayHasKey( 'bg_process_id', $response->get_data() );
 	}
 
+	public function test_run_rejects_taxonomy_csv_importer_with_quote_delimiter() {
+		$before = $this->count_bg_processes();
+
+		$response = $this->run_importer( 'taxonomy_csv', [
+			'new_taxonomy' => 'Teste 883',
+			'delimiter'    => '"',
+		] );
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame(
+			__( 'The CSV delimiter cannot be a double quote, a line break, or a null byte.', 'tainacan' ),
+			$response->get_data()['error_message']
+		);
+		$this->assertSame( $before, $this->count_bg_processes() );
+	}
+
 	public function test_run_rejects_terms_importer_with_invalid_delimiter() {
 		$before = $this->count_bg_processes();
 
