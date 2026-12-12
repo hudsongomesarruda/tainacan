@@ -29,6 +29,16 @@ class Logs_Exporter extends Exporter {
 		] ] );
 	}
 
+	public function validate_options() {
+		$options = $this->get_options();
+
+		if ( array_key_exists( 'format', $options ) && ! in_array( $options['format'], [ 'csv', 'json' ], true ) ) {
+			return __( 'Select CSV or JSON as the export format.', 'tainacan' );
+		}
+
+		return true;
+	}
+
 	/**
 	 * Returns the selected output format.
 	 *
