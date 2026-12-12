@@ -647,7 +647,7 @@ class Migrations {
 	 * in declaration order. It runs only once: if queuing fails, the migration can
 	 * still be run from the Management Tools screen or with `wp tainacan logs migrate`.
 	 *
-	 * @since 1.4.2
+	 * @since 1.5.0
 	 */
 	static function tainacan_queue_legacy_logs_migration() {
 		try {
@@ -663,5 +663,16 @@ class Migrations {
 		} catch ( \Throwable $e ) {
 			error_log( 'Tainacan: unable to queue the legacy logs migration: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
+	}
+
+	/**
+	 * Drops public routes for filters and metadata sections.
+	 *
+	 * These post types are configuration records, like metadata. They no longer
+	 * have a public archive or public singles. Existing sites keep the old
+	 * rewrite rules until they are flushed.
+	 */
+	static function remove_public_routes_for_filters_and_metadata_sections() {
+		flush_rewrite_rules( false );
 	}
 }

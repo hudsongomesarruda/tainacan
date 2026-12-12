@@ -18,9 +18,9 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
  * The early return below guarantees this file never declares a second
  * Repositories\Logs class, even if it is included by mistake.
  *
- * @deprecated 1.4.2
+ * @deprecated 1.5.0
  */
-_deprecated_file( basename( __FILE__ ), '1.4.2', 'class-tainacan-logs.php' );
+_deprecated_file( basename( __FILE__ ), '1.5.0', 'class-tainacan-logs.php' );
 return;
 
 use Tainacan\Entities;
@@ -482,7 +482,7 @@ class Logs extends Repository {
 
 		$old = new Entities\Item_Metadata_Entity($unsaved->get_item(), $unsaved->get_metadatum());
 
-		add_filter('tainacan-item-metadata-get-multivalue-separator', [$this, '__temporary_multivalue_separator']);
+		add_filter('tainacan-item-metadata-get-multivalue-separator-as-string', [$this, '__temporary_multivalue_separator']);
 
 		if ( $old instanceof Entities\Item_Metadata_Entity ) {
 			$diff['old'] = \explode($this->__temporary_multivalue_separator(''), $old->get_value_as_string());
@@ -490,7 +490,7 @@ class Logs extends Repository {
 
 		$diff['new'] = \explode($this->__temporary_multivalue_separator(''), $unsaved->get_value_as_string());
 
-		remove_filter('tainacan-item-metadata-get-multivalue-separator', [$this, '__temporary_multivalue_separator']);
+		remove_filter('tainacan-item-metadata-get-multivalue-separator-as-string', [$this, '__temporary_multivalue_separator']);
 
 		$diff = apply_filters( 'tainacan-entity-diff', $diff, $unsaved, $old );
 

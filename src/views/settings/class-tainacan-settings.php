@@ -133,7 +133,7 @@ class Settings extends Pages {
 			// translators: %s: The default number of items to show in search results.
 			'description' => sprintf( __( 'Number of items to show in search results. The default is %s and larger numbers should be avoided as it impacts in your server load time.', 'tainacan' ), ( defined('TAINACAN_API_MAX_ITEMS_PER_PAGE') ? max(TAINACAN_API_MAX_ITEMS_PER_PAGE, 12) : 96 ) ),
 			'sanitize_callback' => 'absint',
-			'default' => defined('TAINACAN_API_MAX_ITEMS_PER_PAGE') ? max(TAINACAN_API_MAX_ITEMS_PER_PAGE, 12) : 12,
+			'default' => defined('TAINACAN_API_MAX_ITEMS_PER_PAGE') ? max(TAINACAN_API_MAX_ITEMS_PER_PAGE, 12) : 96,
 			'forced_value' => defined('TAINACAN_API_MAX_ITEMS_PER_PAGE') ? max(TAINACAN_API_MAX_ITEMS_PER_PAGE, 12) : null
 		) );
 
@@ -163,6 +163,18 @@ class Settings extends Pages {
 			'input_disabled' => defined( 'TAINACAN_DISABLE_SEARCH_RELEVANCE' ),
 			'default' => defined( 'TAINACAN_DISABLE_SEARCH_RELEVANCE' ) ? ! TAINACAN_DISABLE_SEARCH_RELEVANCE : true,
 			'forced_value' => defined( 'TAINACAN_DISABLE_SEARCH_RELEVANCE' ) ? ! TAINACAN_DISABLE_SEARCH_RELEVANCE : null
+		) );
+
+		$this->create_tainacan_setting( array(
+			'id' => 'enable_search_as_you_type',
+			'section' => 'tainacan_settings_search_and_performance',
+			'title' => __( 'Search as you type', 'tainacan' ),
+			'label' => __( 'Update textual search results while typing', 'tainacan' ),
+			'description' => __( 'When enabled, list searches run while the visitor types instead of waiting for Enter or a click on the search icon. Queries shorter than two characters are not sent automatically; press Enter to search for a single character. When disabled, the previous Enter and icon behavior is kept.', 'tainacan' ),
+			'type' => 'boolean',
+			'input_type' => 'checkbox',
+			'sanitize_callback' => 'rest_sanitize_boolean',
+			'default' => false,
 		) );
 
 		$this->create_tainacan_setting( array(

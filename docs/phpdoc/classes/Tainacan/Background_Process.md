@@ -48,6 +48,19 @@ classDiagram
         -recursive_stingify_log_array(log, break)
         -has_errors(key)
     }
+    class Async_Request {
+        #prefix : string
+        #action : string
+        #identifier : mixed
+        #data : array
+        +__construct()
+        +data(data)
+        +dispatch()
+        #get_query_args()
+        #get_query_url()
+        #get_post_args()
+        +maybe_handle()
+    }
     class Background_Process_Base {
         #action : string
         #start_time : int
@@ -87,19 +100,6 @@ classDiagram
         #clear_scheduled_event()
         +cancel_process()
         +debug(message)
-    }
-    class Async_Request {
-        #prefix : string
-        #action : string
-        #identifier : mixed
-        #data : array
-        +__construct()
-        +data(data)
-        +dispatch()
-        #get_query_args()
-        #get_query_url()
-        #get_post_args()
-        +maybe_handle()
     }
     Async_Request <|-- Background_Process_Base
     Background_Process_Base <|-- Background_Process
@@ -913,7 +913,7 @@ protected utc_now(): string
 
 Every timestamp written by a background process (queued_on, processed_last)
 and every comparison against those columns must go through this method.
-Before 1.4.2 record_heartbeat() used current_time( 'mysql' ), which returns
+Before 1.5.0 record_heartbeat() used current_time( 'mysql' ), which returns
 the site's local time, while the watchdog compared it against gmdate().
 On any site west of UTC a heartbeat written right now was already older than
 the stale timeout, so the watchdog closed live processes and they were
